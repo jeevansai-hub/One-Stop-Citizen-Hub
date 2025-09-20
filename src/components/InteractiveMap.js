@@ -20,18 +20,29 @@ Icon.Default.mergeOptions({
 
 // Custom marker icons
 const createCustomIcon = (color, type) => {
-  return new Icon({
-    iconUrl: `data:image/svg+xml;base64,${btoa(`
-      <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="${color}"/>
-        <circle cx="12.5" cy="12.5" r="8" fill="white"/>
-        <text x="12.5" y="16" text-anchor="middle" font-size="12" fill="${color}">${type}</text>
-      </svg>
-    `)}`,
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-  });
+  try {
+    return new Icon({
+      iconUrl: `data:image/svg+xml;base64,${btoa(`
+        <svg width="25" height="41" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.5 0C5.6 0 0 5.6 0 12.5c0 12.5 12.5 28.5 12.5 28.5s12.5-16 12.5-28.5C25 5.6 19.4 0 12.5 0z" fill="${color}"/>
+          <circle cx="12.5" cy="12.5" r="8" fill="white"/>
+          <text x="12.5" y="16" text-anchor="middle" font-size="12" fill="${color}">${type}</text>
+        </svg>
+      `)}`,
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+    });
+  } catch (error) {
+    console.error('Error creating custom icon:', error);
+    // Fallback to default icon
+    return new Icon({
+      iconUrl: markerIcon,
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+    });
+  }
 };
 
 const MapUpdater = ({ center, zoom }) => {
@@ -164,6 +175,12 @@ const InteractiveMap = () => {
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => setShowBooths(!showBooths)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setShowBooths(!showBooths);
+                  }
+                }}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
                   showBooths 
                     ? 'bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300' 
@@ -195,12 +212,14 @@ const InteractiveMap = () => {
           className="relative"
         >
           <div className="h-96 md:h-[500px] lg:h-[600px] rounded-xl overflow-hidden shadow-2xl">
-            <MapContainer
-              center={mapCenter}
-              zoom={mapZoom}
-              style={{ height: '100%', width: '100%' }}
-              className="z-0"
-            >
+            <>
+              {typeof window !== 'undefined' && (
+                <MapContainer
+                  center={mapCenter}
+                  zoom={mapZoom}
+                  style={{ height: '100%', width: '100%' }}
+                  className="z-0"
+                >
               <MapUpdater center={mapCenter} zoom={mapZoom} />
               
               <TileLayer
@@ -296,6 +315,20 @@ const InteractiveMap = () => {
                 </Marker>
               ))}
             </MapContainer>
+            )}
+            {typeof window === 'undefined' && (
+              <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-700">
+                <div className="text-center">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    Interactive Map
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Map will load when page is ready
+                  </p>
+                </div>
+              </div>
+            )}
+            </>
           </div>
 
           {/* Map Legend */}

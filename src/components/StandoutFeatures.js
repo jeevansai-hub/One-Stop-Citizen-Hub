@@ -245,6 +245,12 @@ const StandoutFeatures = () => {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 viewport={{ once: true }}
                 onClick={() => setActiveFeature(index)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveFeature(index);
+                  }
+                }}
                 className={`cursor-pointer rounded-xl p-6 transition-all duration-300 ${
                   activeFeature === index 
                     ? `${feature.bgColor} shadow-lg transform scale-105` 

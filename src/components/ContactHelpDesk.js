@@ -304,6 +304,12 @@ const ContactHelpDesk = () => {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
                   onClick={() => setSelectedBooth(index)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedBooth(index);
+                    }
+                  }}
                   className={`cursor-pointer bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-2 ${
                     selectedBooth === index 
                       ? 'border-primary-500 dark:border-primary-400' 

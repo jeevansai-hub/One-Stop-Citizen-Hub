@@ -244,6 +244,12 @@ const Footer = ({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={toggleDarkMode}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleDarkMode();
+                  }
+                }}
                 className="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors duration-300"
                 aria-label="Toggle theme"
               >
@@ -259,6 +265,12 @@ const Footer = ({
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={scrollToTop}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToTop();
+                  }
+                }}
                 className="p-2 bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors duration-300"
                 aria-label="Back to top"
               >

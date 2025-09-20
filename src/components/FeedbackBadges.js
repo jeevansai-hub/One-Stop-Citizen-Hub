@@ -126,6 +126,12 @@ const FeedbackBadges = () => {
           <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
             <button
               onClick={() => setActiveTab('feedback')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveTab('feedback');
+                }
+              }}
               className={`px-6 py-2 rounded-md transition-all duration-300 ${
                 activeTab === 'feedback'
                   ? 'bg-white dark:bg-gray-800 text-primary-600 dark:text-primary-400 shadow-sm'
@@ -137,6 +143,12 @@ const FeedbackBadges = () => {
             </button>
             <button
               onClick={() => setActiveTab('badges')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveTab('badges');
+                }
+              }}
               className={`px-6 py-2 rounded-md transition-all duration-300 ${
                 activeTab === 'badges'
                   ? 'bg-white dark:bg-gray-800 text-primary-600 dark:text-primary-400 shadow-sm'

@@ -328,6 +328,12 @@ const RequestModal = ({ onClose, translations }) => {
                               <button
                                 type="button"
                                 onClick={() => removeAttachment(index)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    removeAttachment(index);
+                                  }
+                                }}
                                 className="text-red-500 hover:text-red-700"
                               >
                                 <FiX className="w-4 h-4" />
