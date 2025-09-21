@@ -201,16 +201,16 @@ const RequestModal = ({ onClose, translations }) => {
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">
                         How urgent is this request?
                       </h3>
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-1 gap-4">
                         {urgencyLevels.map((level) => (
                           <label
                             key={level.value}
-                            className={`p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
+                            className={`p-5 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:shadow-md ${
                               formData.urgency === level.value
-                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-md'
                                 : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                             }`}
                           >
@@ -223,17 +223,28 @@ const RequestModal = ({ onClose, translations }) => {
                               className="sr-only"
                             />
                             <div className="flex items-center justify-between">
-                              <div>
-                                <span className={`font-medium ${level.color}`}>
-                                  {level.label}
-                                </span>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-3 mb-1">
+                                  <span className={`text-lg font-semibold ${level.color}`}>
+                                    {level.label}
+                                  </span>
+                                  {level.value === 'urgent' && (
+                                    <FiAlertTriangle className="w-5 h-5 text-red-500 animate-pulse" />
+                                  )}
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                                   {level.description}
                                 </p>
                               </div>
-                              {level.value === 'urgent' && (
-                                <FiAlertTriangle className="w-5 h-5 text-red-500" />
-                              )}
+                              <div className={`w-4 h-4 rounded-full border-2 ml-4 ${
+                                formData.urgency === level.value
+                                  ? 'border-primary-500 bg-primary-500'
+                                  : 'border-gray-300 dark:border-gray-600'
+                              }`}>
+                                {formData.urgency === level.value && (
+                                  <div className="w-full h-full rounded-full bg-white scale-50"></div>
+                                )}
+                              </div>
                             </div>
                           </label>
                         ))}
@@ -443,7 +454,7 @@ const RequestModal = ({ onClose, translations }) => {
                   <button
                     type="button"
                     onClick={nextStep}
-                    disabled={!isStepValid()}
+                    disabled={!isStepValid}
                     className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Next
@@ -452,7 +463,7 @@ const RequestModal = ({ onClose, translations }) => {
                   <button
                     type="submit"
                     onClick={handleSubmit}
-                    disabled={!isStepValid() || isSubmitting}
+                    disabled={!isStepValid || isSubmitting}
                     className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
                   >
                     {isSubmitting ? (

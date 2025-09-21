@@ -1,25 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { 
   FiSun, 
   FiMoon, 
   FiMenu, 
   FiX, 
-  FiGlobe, 
   FiPlus,
-  FiBell
+  FiBell,
+  FiGlobe,
+  FiChevronDown
 } from 'react-icons/fi';
 
 const Header = ({ 
   isDarkMode, 
   toggleDarkMode, 
-  currentLanguage, 
+  currentLanguage,
   onLanguageChange, 
   languages,
   onSubmitRequest 
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
+  const languageDropdownRef = useRef(null);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -29,6 +31,20 @@ const Header = ({
     onLanguageChange(langCode);
     setShowLanguageDropdown(false);
   };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (languageDropdownRef.current && !languageDropdownRef.current.contains(event.target)) {
+        setShowLanguageDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const currentLang = languages.find(lang => lang.code === currentLanguage);
 
@@ -40,8 +56,8 @@ const Header = ({
       className="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
+        {/* Centered Site Name */}
+        <div className="flex justify-center py-4">
           <motion.div 
             whileHover={{ scale: 1.05 }}
             className="flex items-center space-x-2"
@@ -49,11 +65,14 @@ const Header = ({
             <div className="w-8 h-8 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">C</span>
             </div>
-            <span className="text-xl font-bold text-gray-900 dark:text-white">
+            <span className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
               Citizen Hub
             </span>
           </motion.div>
+        </div>
 
+        {/* Navigation and Controls Row */}
+        <div className="flex justify-between items-center py-3 border-t border-gray-200 dark:border-gray-700">
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <a href="#features" className="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
@@ -73,7 +92,7 @@ const Header = ({
           {/* Right side controls */}
           <div className="flex items-center space-x-4">
             {/* Language Selector */}
-            <div className="relative">
+            <div className="relative" ref={languageDropdownRef}>
               <button
                 onClick={() => setShowLanguageDropdown(!showLanguageDropdown)}
                 onKeyDown={(e) => {
@@ -82,32 +101,45 @@ const Header = ({
                     setShowLanguageDropdown(!showLanguageDropdown);
                   }
                 }}
-                className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 hover:shadow-md"
                 aria-label="Select language"
                 aria-expanded={showLanguageDropdown}
               >
-                <FiGlobe className="w-4 h-4" />
-                <span className="text-sm font-medium">{currentLang?.flag}</span>
-                <span className="text-sm">{currentLang?.name}</span>
+                <FiGlobe className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hidden sm:block">
+                  {currentLang?.name || 'English'}
+                </span>
+                <FiChevronDown className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
+                  showLanguageDropdown ? 'rotate-180' : ''
+                }`} />
               </button>
               
               {showLanguageDropdown && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1"
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50"
                 >
+                  <div className="px-3 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    Select Language
+                  </div>
                   {languages.map((lang) => (
                     <button
                       key={lang.code}
                       onClick={() => handleLanguageSelect(lang.code)}
-                      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-2 ${
-                        currentLanguage === lang.code ? 'bg-primary-50 dark:bg-primary-900 text-primary-600 dark:text-primary-400' : ''
+                      className={`w-full text-left px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center space-x-3 transition-colors duration-150 ${
+                        currentLanguage === lang.code 
+                          ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-r-2 border-primary-500' 
+                          : 'text-gray-700 dark:text-gray-300'
                       }`}
                     >
-                      <span>{lang.flag}</span>
-                      <span>{lang.name}</span>
+                      <span className="text-lg">{lang.flag}</span>
+                      <span className="font-medium">{lang.name}</span>
+                      {currentLanguage === lang.code && (
+                        <div className="ml-auto w-2 h-2 bg-primary-500 rounded-full"></div>
+                      )}
                     </button>
                   ))}
                 </motion.div>
